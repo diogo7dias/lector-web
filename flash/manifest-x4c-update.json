@@ -1,0 +1,20 @@
+{
+  "name": "Lector X4 Classic",
+  "version": "lector 0.65.0",
+  "erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware/latest/boot_app0.bin",
+          "offset": 57344
+        },
+        {
+          "path": "firmware/latest/firmware-x4c.bin",
+          "offset": 65536
+        }
+      ]
+    }
+  ]
+}

@@ -407,7 +407,7 @@
       </svg>
       <div style="flex:1;min-width:0">
         <h1>Lector Xteink Firmware</h1>
-        <p>Flash Lector firmware to your Xteink X3, X4, or X4 Pro, and turn any image into a sleep wallpaper —
+        <p>Flash Lector firmware to your Xteink X3, X4, X4 Pro, or X4 Classic, and turn any image into a sleep wallpaper —
            all in your browser, nothing uploaded. Use the <strong>Flasher</strong> tab to install firmware and
            the <strong>Converter</strong> tab for wallpapers.</p>
         <p>Source code, release notes and downloadable builds:
@@ -627,7 +627,7 @@
         a <strong>full install</strong> erases them.</div>
 
       <h3>Lector</h3>
-      <p>Lector firmware for the Xteink X3, X4, and X4 Pro. The build on this site is
+      <p>Lector firmware for the Xteink X3, X4, X4 Pro, and X4 Classic. The build on this site is
         <strong id="flashVersionInline">…</strong>.</p>
 
       <div class="verline">Current build on this site</div>
@@ -636,12 +636,19 @@
       <div class="ctl">
         <label>Which reader?</label>
         <div class="seg" id="flashDevice" role="group" aria-label="Which reader">
-          <button type="button" data-chip="ESP32-C3" class="on">X3 / X4</button>
-          <button type="button" data-chip="ESP32-S3">X4 Pro</button>
+          <button type="button" data-chip="ESP32-C3" data-device="x4" class="on">X3 / X4</button>
+          <button type="button" data-chip="ESP32-S3" data-device="x4pro">X4 Pro</button>
+          <button type="button" data-chip="ESP32-S3" data-device="x4c">X4 Classic</button>
         </div>
       </div>
-      <p class="note" id="flashDeviceHint">X3 and X4 share one image (ESP32-C3). The X4 Pro is a different chip
-        (ESP32-S3). Pick the reader first — a mismatch is refused before anything is written.</p>
+      <p class="note" id="flashDeviceHint">X3 and X4 share one image (ESP32-C3). The X4 Pro and the X4 Classic
+        run an ESP32-S3, each with its own image. Pick the reader first. A C3 against an S3 is refused before
+        anything is written, but the two S3 readers look the same over USB, so check you picked the right one.</p>
+      <p class="note" id="flashX4cNote" hidden><strong>X4 Classic: new, untested on a real device.</strong>
+        Feedback welcome on
+        <a href="https://github.com/diogo7dias/lector/issues" target="_blank" rel="noopener">Lector's GitHub issues</a>.
+        <span id="flashX4cMissing" hidden><br>The X4 Classic image is not published yet. It lands with the next
+        Lector release.</span></p>
 
       <div class="actions">
         <button class="btn btn-red" id="btnUpdate" type="button">Update my X3 / X4</button>
@@ -688,6 +695,8 @@
              download="lector-firmware.bin">Download firmware.bin — X3 / X4 SD card</a>
           <a class="btn btn-ghost" id="btnDownloadBinX4Pro" href="flash/firmware/latest/firmware-x4pro.bin"
              download="lector-firmware-x4pro.bin">Download firmware-x4pro.bin — X4 Pro SD card</a>
+          <a class="btn btn-ghost" id="btnDownloadBinX4C" href="flash/firmware/latest/firmware-x4c.bin"
+             download="lector-firmware-x4c.bin" hidden>Download firmware-x4c.bin — X4 Classic SD card</a>
         </div>
       </div>
 
@@ -720,7 +729,7 @@
       <ol class="steps">
         <li>Use <strong>Chrome</strong> or <strong>Edge</strong> on a computer — you are already here (Web Serial only).</li>
         <li>Plug the reader into a USB port with a <strong>data</strong> cable.</li>
-        <li>Pick <strong>X3 / X4</strong> or <strong>X4 Pro</strong>, then <strong>Update</strong> (already running
+        <li>Pick <strong>X3 / X4</strong>, <strong>X4 Pro</strong> or <strong>X4 Classic</strong>, then <strong>Update</strong> (already running
           Lector) or <strong>Full install / rescue</strong> (new or dead). Pick the serial port when asked.</li>
         <li>Wait for the flash to finish, then reboot the reader by hand: press <strong>Reset</strong>, then
           <strong>Power</strong>. These readers do not auto-reboot over USB.</li>
@@ -732,17 +741,21 @@
 
     <details>
       <summary>How this works</summary>
-      <p>X3 and X4 run an <strong>ESP32-C3</strong>. The X4 Pro runs an <strong>ESP32-S3</strong>. This talks to
-        the chip over USB serial using the browser's Web Serial API. The wrong image is refused before a write.</p>
+      <p>X3 and X4 run an <strong>ESP32-C3</strong>. The X4 Pro and X4 Classic run an <strong>ESP32-S3</strong>.
+        This talks to the chip over USB serial using the browser's Web Serial API. A C3 image is refused on an S3
+        and the other way round, before a write. The X4 Pro and X4 Classic report the same chip, so the page cannot
+        tell them apart.</p>
       <ul>
         <li><strong>Update</strong> writes <code>boot_app0.bin</code> (OTA data, <code>0xe000</code>) and the
-          matching app (<code>firmware.bin</code> or <code>firmware-x4pro.bin</code> at <code>0x10000</code>)
+          matching app (<code>firmware.bin</code>, <code>firmware-x4pro.bin</code> or <code>firmware-x4c.bin</code>
+          at <code>0x10000</code>)
           <strong>without erasing</strong> — so NVS settings and book storage survive.</li>
         <li><strong>Full install / rescue</strong> erases the chip, then writes that chip's bootloader
           (<code>0x0</code>), partition table (<code>0x8000</code>), OTA data (<code>0xe000</code>), and app
           (<code>0x10000</code>). A stock reader has a different partition table, so an app-only Update would
           not boot.</li>
-        <li>One C3 image serves <strong>both X3 and X4</strong>. The X4 Pro needs its own S3 image.</li>
+        <li>One C3 image serves <strong>both X3 and X4</strong>. The X4 Pro and X4 Classic each need their own
+          S3 image. They share the X4 Pro bootloader and partition table.</li>
       </ul>
     </details>
 
@@ -1714,20 +1727,39 @@ const FLASH_ENGINE="https://unpkg.com/esptool-js@0.5.7/bundle.js";
 let esptoolMod=null;
 const flashState={busy:false};
 
+// One entry per reader button. X4 Pro and X4 Classic are both ESP32-S3, so the chip
+// alone cannot pick the image: each reader names its own manifests.
+const FLASH_DEVICES={
+  x4:   { name:"X3 / X4",    update:"flash/manifest-update.json",     full:"flash/manifest-full.json" },
+  x4pro:{ name:"X4 Pro",     update:"flash/manifest-update.json",     full:"flash/manifest-full.json" },
+  x4c:  { name:"X4 Classic", update:"flash/manifest-x4c-update.json", full:"flash/manifest-x4c-full.json" },
+};
+// True until firmware-x4c.bin answers a HEAD (it is not on the site before the first x4c release).
+let x4cMissing=true;
+
+function selectedButton(){
+  return document.querySelector("#flashDevice button.on");
+}
 function selectedChip(){
-  const on=document.querySelector("#flashDevice button.on");
+  const on=selectedButton();
   return on ? on.dataset.chip : "ESP32-C3";
+}
+function selectedDevice(){
+  const on=selectedButton();
+  return FLASH_DEVICES[on && on.dataset.device] || FLASH_DEVICES.x4;
 }
 
 function applyFlashDevice(){
-  const chip=selectedChip();
-  const x4pro=chip==="ESP32-S3";
+  const d=selectedDevice();
+  const x4c=d===FLASH_DEVICES.x4c;
   const u=document.getElementById("btnUpdate");
   const r=document.getElementById("btnRescue");
-  if(u) u.textContent=x4pro ? "Update my X4 Pro" : "Update my X3 / X4";
-  if(r) r.textContent=x4pro
-    ? "Full install / rescue — X4 Pro (erases device)"
-    : "Full install / rescue — X3 / X4 (erases device)";
+  if(u) u.textContent="Update my "+d.name;
+  if(r) r.textContent="Full install / rescue — "+d.name+" (erases device)";
+  document.getElementById("flashX4cNote").hidden=!x4c;
+  document.getElementById("flashX4cMissing").hidden=!x4cMissing;
+  document.getElementById("btnDownloadBinX4C").hidden=x4cMissing;
+  setButtonsDisabled(flashState.busy);
 }
 
 function initFlasher(){
@@ -1747,6 +1779,10 @@ function initFlasher(){
   fetch("flash/firmware/latest/bootloader.bin",{method:"HEAD"})
     .then(r=>{if(!r.ok) throw 0;})
     .catch(()=>{document.getElementById("flashRescueMissing").hidden=false;});
+  fetch("flash/firmware/latest/firmware-x4c.bin",{method:"HEAD"})
+    .then(r=>{x4cMissing=!r.ok;})
+    .catch(()=>{})
+    .finally(applyFlashDevice);
   if(!("serial" in navigator)){ document.getElementById("flashUnsupported").hidden=false; }
   const deviceSeg=document.getElementById("flashDevice");
   if(deviceSeg){
@@ -1811,7 +1847,8 @@ async function runFlash(mode){
   // Load the parts named by the manifest (paths are relative to /flash/).
   let parts;
   try{
-    const manifestPath = erase ? "flash/manifest-full.json" : "flash/manifest-update.json";
+    const device=selectedDevice();
+    const manifestPath = erase ? device.full : device.update;
     const manifest=await (await fetch(manifestPath,{cache:"no-cache"})).json();
     const wanted=selectedChip();
     const build=(manifest.builds||[]).find(b=>b.chipFamily===wanted);
@@ -1887,8 +1924,10 @@ async function runFlash(mode){
 }
 
 function setButtonsDisabled(d){
-  const u=document.getElementById("btnUpdate"); if(u) u.disabled=d;
-  const r=document.getElementById("btnRescue"); if(r) r.disabled=d;
+  // An unpublished X4 Classic image keeps both buttons off, so a 404 never reaches the device.
+  const off=d || (x4cMissing && selectedDevice()===FLASH_DEVICES.x4c);
+  const u=document.getElementById("btnUpdate"); if(u) u.disabled=off;
+  const r=document.getElementById("btnRescue"); if(r) r.disabled=off;
 }
 
 // Deep link: /#flash (or a redirect from /flash/) opens the Flasher tab directly.

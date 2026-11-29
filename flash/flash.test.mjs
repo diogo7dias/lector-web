@@ -194,3 +194,91 @@ test("experimental-version.txt is an experimental lector version string", { skip
   // It must not claim to be the stable build.
   assert.notEqual(v, read("./version.txt").trim());
 });
+
+// --- One manifest pair per reader -----------------------------------------
+// X4 Pro and X4 Classic are both ESP32-S3, so a chipFamily lookup cannot tell them
+// apart. X3/X4 and X4 Pro keep the original pair (their URLs predate this); the
+// X4 Classic gets its own pair. It reuses the X4 Pro bootloader and partition
+// table: lector's [env:x4c] extends x4pro and overrides build_flags only.
+const DEVICES = {
+  x4: { files: ["./manifest-update.json", "./manifest-full.json"], chip: "ESP32-C3",
+        app: "firmware.bin", bootloader: "bootloader.bin", partitions: "partitions.bin" },
+  x4pro: { files: ["./manifest-update.json", "./manifest-full.json"], chip: "ESP32-S3",
+           app: "firmware-x4pro.bin", bootloader: "bootloader-x4pro.bin", partitions: "partitions-x4pro.bin" },
+  x4c: { files: ["./manifest-x4c-update.json", "./manifest-x4c-full.json"], chip: "ESP32-S3",
+         app: "firmware-x4c.bin", bootloader: "bootloader-x4pro.bin", partitions: "partitions-x4pro.bin" },
+};
+const siteVersion = read("./version.txt").trim();
+const versionNum = siteVersion.replace(/^lector /, "").split(".").map(Number);
+// firmware-x4c.bin is first published with lector 0.66.0. Before that it may be
+// absent; from 0.66.0 on a publish that leaves it out must fail here.
+const x4cRequired = versionNum[0] > 0 || versionNum[1] >= 66;
+const fileExists = (p) => existsSync(new URL("./" + p, import.meta.url));
+
+for (const [device, d] of Object.entries(DEVICES)) {
+  test(`${device}: manifests name the right files at the right offsets`, () => {
+    const [upd, ful] = d.files.map(readJson);
+    for (const m of [upd, ful]) assert.equal(m.version, siteVersion, `${device} manifest version`);
+    assert.equal(upd.erase, false);
+    assert.equal(ful.erase, true);
+    const pick = (m) => {
+      const b = m.builds.filter((x) => x.chipFamily === d.chip);
+      assert.equal(b.length, 1, `${device}: one ${d.chip} build`);
+      return Object.fromEntries(b[0].parts.map((p) => [p.path, p.offset]));
+    };
+    const L = "firmware/latest/";
+    assert.deepEqual(pick(upd), { [L + "boot_app0.bin"]: OFFSET.boot_app0, [L + d.app]: OFFSET.app });
+    assert.deepEqual(pick(ful), {
+      [L + d.bootloader]: OFFSET.bootloader,
+      [L + d.partitions]: OFFSET.partitions,
+      [L + "boot_app0.bin"]: OFFSET.boot_app0,
+      [L + d.app]: OFFSET.app,
+    });
+  });
+
+  test(`${device}: every file its manifests name is on the site`, () => {
+    for (const m of d.files.map(readJson)) {
+      for (const b of m.builds.filter((x) => x.chipFamily === d.chip)) {
+        for (const p of b.parts) {
+          if (device === "x4c" && p.path.endsWith("firmware-x4c.bin") && !x4cRequired) continue;
+          assert.ok(fileExists(p.path), `${device}: ${p.path} is missing`);
+        }
+      }
+    }
+  });
+}
+
+test("the X4 Classic pair serves only the S3 build and never the X4 Pro app", () => {
+  for (const f of DEVICES.x4c.files) {
+    const m = readJson(f);
+    assert.deepEqual(m.builds.map((b) => b.chipFamily), ["ESP32-S3"]);
+    assert.ok(!JSON.stringify(m).includes("firmware-x4pro.bin"), f);
+  }
+  for (const f of DEVICES.x4.files) assert.ok(!read(f).includes("firmware-x4c.bin"), f);
+});
+
+test("firmware-x4c.bin is published from lector 0.66.0 on", { skip: !x4cRequired }, () => {
+  assert.ok(fileExists("firmware/latest/firmware-x4c.bin"));
+});
+
+test("the page offers three readers, each wired to its own manifests", () => {
+  assert.match(html, /data-chip="ESP32-C3" data-device="x4"/);
+  assert.match(html, /data-chip="ESP32-S3" data-device="x4pro"/);
+  assert.match(html, /data-chip="ESP32-S3" data-device="x4c"/);
+  assert.match(html, /x4c:\s*\{[^}]*update:"flash\/manifest-x4c-update\.json"[^}]*full:"flash\/manifest-x4c-full\.json"/);
+  assert.match(html, /x4pro:\s*\{[^}]*update:"flash\/manifest-update\.json"[^}]*full:"flash\/manifest-full\.json"/);
+  assert.match(html, /const manifestPath = erase \? device\.full : device\.update;/);
+  assert.match(html, /href="flash\/firmware\/latest\/firmware-x4c\.bin"/);
+});
+
+test("the X4 Classic is labelled untested and links to lector's issues", () => {
+  const note = html.slice(html.indexOf('id="flashX4cNote"'), html.indexOf("</p>", html.indexOf('id="flashX4cNote"')));
+  assert.match(note, /new, untested on a real device/i);
+  assert.match(note, /Feedback welcome/);
+  assert.match(note, /href="https:\/\/github\.com\/diogo7dias\/lector\/issues"/);
+});
+
+test("the page does not claim the chip check tells the two S3 readers apart", () => {
+  assert.doesNotMatch(html, /a mismatch is refused before anything is written/);
+  assert.doesNotMatch(html, /The wrong image is refused before a write/);
+});

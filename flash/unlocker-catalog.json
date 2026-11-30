@@ -2,15 +2,15 @@
   "schema_version": 1,
   "releases": [
     {
-      "id": "lector-0.65.0",
+      "id": "lector-0.66.0",
       "channel": "stable",
-      "name": "lector 0.65.0",
-      "version": "0.65.0",
-      "released_at": "2026-11-27T18:38:00Z",
-      "notes": "https://github.com/diogo7dias/lector/releases/tag/lector-0.65.0",
+      "name": "lector 0.66.0",
+      "version": "0.66.0",
+      "released_at": "2026-11-30T09:52:04Z",
+      "notes": "https://github.com/diogo7dias/lector/releases/tag/lector-0.66.0",
       "firmware_url": "https://diogo7dias.github.io/lector-web/flash/firmware/latest/firmware.bin",
-      "firmware_sha256": "70a560a7338dcd67c93f2275391d6aed57395d1b18edfefd8301ed71cd4deab3",
-      "size": 3763136,
+      "firmware_sha256": "f8630aba2916f0e658a8ef5fcb67031c4a8364ec5cebf9fc7e33f776f3137c84",
+      "size": 3939136,
       "supported_devices": [
         "x3",
         "x4"

@@ -11,7 +11,7 @@ const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 // Gallery tab, reading from the remote base, and must reshuffle on every visit.
 
 test("gallery reads from the wallpapers repo and still renders in this page", () => {
-  assert.match(html, /const GALLERY_REMOTE="https:\/\/diogo7dias\.github\.io\/lector-wallpapers\/gallery\/";/);
+  assert.match(html, /const GALLERY_REMOTE="https:\/\/wallpapers\.ddmo\.dev\/gallery\/";/);
   assert.match(html, /const galleryUrl=file=>GALLERY_BASE\+file;/);
   // A local gallery/ checkout wins over the remote, so the importer and a local server work.
   assert.match(html, /for\(const base of \["gallery\/",GALLERY_REMOTE\]\)/);

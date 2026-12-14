@@ -52,7 +52,7 @@ jobs:
         run: |
           RELEASE_TAG="$(sed 's/^lector /lector-/' flash/version.txt)"
           curl -fsSL -o USER_GUIDE.md \
-            "https://raw.githubusercontent.com/diogo7dias/lector/${RELEASE_TAG}/USER_GUIDE.md"
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/lector/${RELEASE_TAG}/USER_GUIDE.md"
           node scripts/build-guide.mjs USER_GUIDE.md guide.html
           rm USER_GUIDE.md
 

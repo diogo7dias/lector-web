@@ -1686,7 +1686,9 @@ const galleryUrl=file=>GALLERY_BASE+file;
 
 // Hide the tab rather than let it open onto an empty grid with an error in it: a tab that
 // leads nowhere reads as a broken site, and no tab at all reads as a site without a gallery.
-(async()=>{
+// loadGallery waits for this: a #gallery link or a quick click gets there first, and would
+// read the manifest from the wrong base.
+const galleryBaseReady=(async()=>{
   const tab=[...tabs.children].find(t=>t.dataset.view==="gallery");
   if(!tab) return;
   for(const base of ["gallery/",GALLERY_REMOTE]){
@@ -1936,6 +1938,7 @@ function setButtonsDisabled(d){
 
 // Deep link: /#flash (or a redirect from /flash/) opens the Flasher tab directly.
 if(location.hash==="#flash"){ showView("flash"); }
+if(location.hash==="#gallery"){ showView("gallery"); }
 
 // ---------- gallery ----------
 // Re-encode a decoded wallpaper to a target screen+format, reusing the
@@ -2022,6 +2025,7 @@ async function loadGallery(){
   const grid=document.getElementById("ggrid"), state=document.getElementById("gstate");
   const showState=msg=>{ state.hidden=false; state.textContent=msg; };
   let manifest;
+  await galleryBaseReady;
   try{
     const res=await fetch(galleryUrl("manifest.json"),{cache:"no-cache"});
     if(!res.ok) throw new Error(res.status);

@@ -79,3 +79,10 @@ test("the zip button states the real wallpaper count once the manifest is in", (
   // galleryEntries is a let: calling above its declaration throws and takes the page with it.
   assert.ok(html.indexOf("let galleryEntries=") < html.search(/^updateGalleryZipNote\(\);$/m));
 });
+
+// A #gallery link opens the gallery before the HEAD probe has picked the base, so loading
+// from GALLERY_BASE without waiting asks this site for a manifest it does not have.
+test("the gallery waits for its base before reading the manifest", () => {
+  assert.match(html, /const galleryBaseReady=\(async\(\)=>\{/);
+  assert.match(html, /await galleryBaseReady;\s*try\{\s*const res=await fetch\(galleryUrl\("manifest\.json"\)/);
+});

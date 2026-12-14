@@ -62,5 +62,10 @@ jobs:
         with:
           path: .
 
+      # The artifact listing lags the upload; deploy-pages then fails with
+      # 'No artifacts named "github-pages" were found'.
+      - name: Wait for the artifact to be listed
+        run: sleep 15
+
       - id: deployment
         uses: actions/deploy-pages@v4

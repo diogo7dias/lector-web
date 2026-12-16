@@ -57,7 +57,7 @@ test("no earlier release is described on the page", () => {
   assert.deepEqual(others, [], `the page still describes ${others.join(", ")}`);
   assert.match(
     html,
-    /github\.com\/diogo7dias\/lector\/releases/,
+    /github\.com\/kiokonaki\/lector\/releases/,
     "nothing points readers at the releases page for older notes",
   );
 });

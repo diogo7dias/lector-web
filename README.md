@@ -1,6 +1,6 @@
 # Lector Xteink Firmware
 
-A single-page, in-browser hub for the [Lector / CrossPoint](https://github.com/diogo7dias/lector)
+A single-page, in-browser hub for the [Lector / CrossPoint](https://github.com/kiokonaki/lector)
 Xteink X3 / X4 e-ink reader. Two tools, no uploads:
 
 - **Flasher** — install the **Lector** firmware (C++ core with memory-safe Rust helpers)
@@ -121,7 +121,7 @@ byte-for-byte.
 ## Gallery
 
 The **Gallery** tab shares ready-made wallpapers. The files themselves live in
-[diogo7dias/lector-wallpapers](https://github.com/diogo7dias/lector-wallpapers) and are fetched from that
+[kiokonaki/lector-wallpapers](https://github.com/kiokonaki/lector-wallpapers) and are fetched from that
 repo's GitHub Pages site, which sends `access-control-allow-origin: *`; the grid renders inside this page,
 nothing opens in a new tab. Keeping hundreds of MB out of this repo keeps Pages deploys and the firmware
 release workflow (which clones this repo on every stable tag) fast.

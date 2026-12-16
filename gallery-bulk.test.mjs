@@ -4,7 +4,7 @@ import test from "node:test";
 
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
 
-// The wallpapers themselves live in diogo7dias/lector-wallpapers and are served from that
+// The wallpapers themselves live in kiokonaki/lector-wallpapers and are served from that
 // repo's GitHub Pages site. They were removed from here because 3,190 PXC files (324 MB)
 // made every Pages deploy slow and every release-workflow clone of this repo slow with it.
 // What is left to test here is the wiring: the grid must still render inside this page's
@@ -54,7 +54,7 @@ test("gallery loads only one small batch and supports mixed master sizes", () =>
 // the browser would mean 6,600 fetches and 672 MB in memory. The set is prebuilt by
 // build-gallery-zip.mjs in the wallpapers repo and attached to a GitHub release, so the button
 // here is a plain link to that asset.
-const ZIP_URL = "https://github.com/diogo7dias/lector-wallpapers/releases/download/gallery-latest/lector-wallpapers-gallery.zip";
+const ZIP_URL = "https://github.com/kiokonaki/lector-wallpapers/releases/download/gallery-latest/lector-wallpapers-gallery.zip";
 
 test("the gallery offers the whole set as one prebuilt zip", () => {
   assert.match(html, /id="gdlAll"/);

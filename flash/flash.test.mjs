@@ -275,7 +275,7 @@ test("the X4 Classic is labelled untested and links to lector's issues", () => {
   const note = html.slice(html.indexOf('id="flashX4cNote"'), html.indexOf("</p>", html.indexOf('id="flashX4cNote"')));
   assert.match(note, /new, untested on a real device/i);
   assert.match(note, /Feedback welcome/);
-  assert.match(note, /href="https:\/\/github\.com\/diogo7dias\/lector\/issues"/);
+  assert.match(note, /href="https:\/\/github\.com\/kiokonaki\/lector\/issues"/);
 });
 
 test("the page does not claim the chip check tells the two S3 readers apart", () => {
